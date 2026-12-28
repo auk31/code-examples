@@ -1,0 +1,29 @@
+{
+  "slug": "agentic-compliance",
+  "title": "Durable action receipts, idempotency and reconciliation",
+  "summary": "Two independent local SQLite databases demonstrate atomic acceptance and outbox creation, a separately committed provider effect, an ambiguous timeout, recovery after restart, duplicate delivery prevention, and evidence coverage against provider records.",
+  "commands": [
+    "python3 agentic_compliance.py",
+    "python3 -m unittest -v test_agentic_compliance"
+  ],
+  "expected_output": "Lost provider response: UNKNOWN\nProvider refund count: 1\nMissing receipts: 1\nReconcile: CONFIRMED\nDuplicate delivery: CONFIRMED\nProvider refund count: 1\nRemaining refundable balance: 18000 cents\nEvidence gaps: 0\nEvidence trail: ACCEPTED -> SUBMITTED -> UNKNOWN -> CONFIRMED",
+  "limitations": [
+    "This sample operates only on two temporary SQLite files. The provider is simulated and supports persistent idempotency for the complete test; real provider key scopes, retention windows, error semantics and consistency guarantees vary. It does not make real payments or call cloud services.",
+    "AuthorizedAction is received from a hypothetical trusted authorization adapter. Its shape validation and populated approval ID are not proof of identity or authorization. Authenticate the caller, verify delegated authority, approvals and policy outside the model before accepting operations; protect the provider so the model cannot bypass the worker.",
+    "The database transaction atomically creates a local operation and outbox item, not a distributed transaction. The example claims the outbox once and deliberately leaves unresolved operations for reconciliation, never retrying an ambiguous operation automatically. A production outbox needs a durable relay, recovery leases, ordering where relevant, monitored retries and escalation for irreconcilable effects.",
+    "SQLite evidence is append-only by application convention, not immutable against administrators. The hash compares canonical action content rather than proving authenticity. Use independent, protected evidence and provider queries, access controls, appropriate retention and privacy, completeness checks, tested recovery, and a real authorized payment interface. The demo does not establish compliance certification.",
+    "Coverage compares the complete synthetic provider's result population against the local journal (confirmed and rejected outcomes); production must define scope, freshness, pagination and rate limits, reconcile all relevant accounts and time windows, and track unresolved outcomes separately."
+  ],
+  "github": [
+    {
+      "title": "AWS transactional outbox pattern sample",
+      "url": "https://github.com/aws-samples/transactional-outbox-pattern",
+      "why": "Reference implementation from AWS samples illustrates atomically recording database state and an associated outbox event, then relaying it to another service; relevant for replacing the local SQLite relay."
+    },
+    {
+      "title": "Powertools for AWS Lambda (Python) idempotency",
+      "url": "https://github.com/aws-powertools/powertools-lambda-python/blob/develop/docs/utilities/idempotency.md",
+      "why": "Maintainer documentation and runnable examples show persistent request deduplication and in-progress/completed states. Use its documented guarantees together with downstream idempotency and reconciliation; it cannot by itself make arbitrary external side effects exactly once."
+    }
+  ]
+}

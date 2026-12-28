@@ -1,0 +1,21 @@
+{
+  "slug": "scaling-securely-multi-account-aws-environments",
+  "title": "Check account enrollment and declared control coverage",
+  "summary": "Compare direct OU membership against account-level baseline and an expected OU control. Missing, drifted or incomplete evidence cannot silently pass.",
+  "commands": [
+    "python3 scaling_securely_multi_account_aws_environments.py",
+    "python3 -m unittest -v test_scaling_securely_multi_account_aws_environments"
+  ],
+  "expected_output": "[\n  {\n    \"account\": \"111111111111\",\n    \"result\": \"PASS\",\n    \"reasons\": []\n  },\n  {\n    \"account\": \"222222222222\",\n    \"result\": \"REVIEW\",\n    \"reasons\": [\n      \"account baseline not confirmed\"\n    ]\n  }\n]",
+  "limitations": [
+    "This is a synthetic single-OU fixture with illustrative ARNs, not an AWS API client. PASS means only that the selected evidence agrees; it does not prove compliance or that every guardrail works.",
+    "Collect every page of Organizations ListAccountsForParent, Control Tower ListEnabledBaselines (includeChildren=true where required), and ListEnabledControls in the landing zone home Region. Walk nested OUs, reconcile inherited controls, check baseline versions and drift, explicitly inventory management-account exceptions, and test actual policy enforcement. A control with NOT_CHECKING cannot be considered drift-verified by this example."
+  ],
+  "github": [
+    {
+      "title": "Control Tower Account Factory for Terraform",
+      "url": "https://github.com/aws-ia/terraform-aws-control_tower_account_factory",
+      "why": "AWS IA repository for repeatable account provisioning; complementary to evidence-driven enrollment checks."
+    }
+  ]
+}

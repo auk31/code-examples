@@ -1,0 +1,28 @@
+{
+  "slug": "agentic-security",
+  "title": "A refund action gateway with revocable delegated authority",
+  "summary": "A runnable local policy gateway demonstrates tenant- and agent-bound grants, exact-parameter supervisor approval, monetary budgets, expiration, replay prevention and independent revocation.",
+  "commands": [
+    "python3 agentic_security.py",
+    "python3 -m unittest -v test_agentic_security"
+  ],
+  "expected_output": "Unapproved $120: DENY (valid exact-action approval required)\nChanged approved amount: DENY (valid exact-action approval required)\nCross-tenant action: DENY (resource outside delegation)\nExact approved action: ALLOW; remaining=18000 cents\nReplay: DENY (action already executed)\nAfter revocation: DENY (delegation revoked)",
+  "limitations": [
+    "All payment, role and identity data are fictional; this example performs no real refund, AWS call or network request. Integer cents and wall time supplied by an injectable test clock make the assertions reproducible.",
+    "Caller IDs represent an authenticated server adapter's output. They must never be accepted from model-controlled request parameters in production. The in-process Python object is not a security sandbox: isolate gateway and tool executor in a separately authenticated service; deny direct access to the payment system.",
+    "A lock serializes the toy policy checks and state mutation within one process. Distributed production implementations require transactionally enforced balance and budget limits at the authoritative business service, durable approvals and operation records, policy evaluation and revocation at the point of effect, and tested stale-authorization windows.",
+    "The $100 threshold is per action, and the grant cap is cumulative. This illustrative policy does not address transaction splitting against per-case or period limits; add those aggregate rules at the authoritative service if required. Real scopes, approvers, expiration, and risk limits need review."
+  ],
+  "github": [
+    {
+      "title": "Cedar authorization engine",
+      "url": "https://github.com/cedar-policy/cedar",
+      "why": "Maintainer repository containing the Cedar authorization engine and schema validator; useful for separating authorization logic from agent planning in a production policy decision point."
+    },
+    {
+      "title": "AWS sample for Cedar agentic AI authorization",
+      "url": "https://github.com/aws-samples/sample-cedar-agentic-ai-authorization",
+      "why": "Demonstrates multi-agent delegation-chain authorization using scoped on-behalf-of tokens and Cedar; relevant when replacing the demo's trusted identity fixture with real authentication and delegation. Its own README notes production requirements for validating agent attributes against authoritative sources."
+    }
+  ]
+}

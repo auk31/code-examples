@@ -1,0 +1,28 @@
+{
+  "slug": "token-optimization",
+  "title": "Meter verified outcomes from billed token usage",
+  "summary": "An offline event-ledger example with Decimal pricing, independent task outcomes, retry accounting, and idempotent usage-event deduplication.",
+  "limitations": [
+    "Uses synthetic usage records, illustrative rates, and pre-supplied independent outcome results; it does not call a model, access credentials, measure actual customer spending, or verify outcome evidence.",
+    "The fixture assumes cache-read and cache-write counts are disjoint subsets of total input; rate fields are replacement prices in USD per million tokens, not additive surcharges. Adapt each provider’s usage schema and pricing modifiers explicitly.",
+    "The billable output count includes any chargeable reasoning tokens once. In production, reconcile authoritative billing, missing events and price versions; do not add the same usage from agent and child inference spans.",
+    "The ledger is an in-memory demonstration, not a durable accounting or enterprise authorization system. Usage rates and success criteria belong in a reviewed, versioned catalog."
+  ],
+  "github": [
+    {
+      "title": "OpenTelemetry GenAI inference conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md",
+      "why": "Defines inference instrumentation, including aggregate input/output token counts and cached input subsets; relevant to collecting provider-reported usage without double counting."
+    },
+    {
+      "title": "FinOps Open Cost and Usage Specification",
+      "url": "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec",
+      "why": "Open, source-neutral cost and usage data specification; useful for normalizing actual billing and reconciling allocated technology cost across providers."
+    }
+  ],
+  "commands": [
+    "python3 token_optimization.py",
+    "python3 -m unittest -v test_token_optimization"
+  ],
+  "expected_output": "Attempted tasks: 3 | Verified successes: 2\nUnique billed calls: 4 | Duplicate deliveries ignored: 1\nInput: 26000 = 20000 uncached + 5000 cache-read + 1000 cache-write\nBillable output: 1800\nInference cost: $0.092250\nOther + human cost: $2.040000\nTotal workload cost: $2.132250\nCost per verified success: $1.066125"
+}

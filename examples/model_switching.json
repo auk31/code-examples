@@ -1,0 +1,27 @@
+{
+  "slug": "model-switching",
+  "title": "Qualify, canary and roll back a model behind a typed refund assessment",
+  "summary": "Runnable local Python 3.10+ fixture: two model-provider stubs share a typed refund contract, pass independent evaluation gates, and encounter a semantic canary defect that causes fail-closed rollback.",
+  "limitations": [
+    "Synthetic providers, transaction records, latency and cost; no real model invocation, network, credentials, or payment. Four qualification cases do not prove statistical safety.",
+    "This is a serial in-memory demonstration. Production needs authenticated identity, resource isolation, independent authoritative policy and transaction validation, durable release pinning and distributed cohort configuration.",
+    "Use measured deadline and usage telemetry, representative paired evaluations of workload slices and output schema validation; a candidate rollback cannot reverse completed financial actions. Use durable checkpoints, idempotency and reconciliation."
+  ],
+  "github": [
+    {
+      "title": "AWS sample: Bedrock model evaluation",
+      "url": "https://github.com/aws-samples/sample-bedrock-model-evaluation",
+      "why": "Side-by-side comparison and assessment of foundation model outputs, relevant to qualifying alternate model implementations."
+    },
+    {
+      "title": "AWS AppConfig feature flags example",
+      "url": "https://github.com/aws-samples/aws-appconfig-feature-flags",
+      "why": "Demonstrates managed configuration flags; relevant to controlled changes in production routing and rollback."
+    }
+  ],
+  "commands": [
+    "python3 model_switching.py",
+    "python3 -m unittest -v test_model_switching"
+  ],
+  "expected_output": "Offline: incumbent 4/4; candidate 4/4; qualifies=True\nCanary: model-b: APPROVE\nLegacy case: model-b: rejected (transaction, currency or policy mismatch)\nRollback: transaction, currency or policy mismatch\nNew request: model-a: APPROVE\nPinned request: model-b: blocked; restart at a safe checkpoint\nNo payment was attempted."
+}

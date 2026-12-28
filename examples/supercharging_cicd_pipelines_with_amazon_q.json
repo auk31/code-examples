@@ -1,0 +1,21 @@
+{
+  "slug": "supercharging-cicd-pipelines-with-amazon-q",
+  "title": "Build a bounded failure diagnostic envelope",
+  "summary": "Accept only a scoped CodePipeline FAILED event, minimize evidence to allowlisted diagnostic codes, and pass the envelope to an advisory-only deterministic assistant stub.",
+  "commands": [
+    "python3 supercharging_cicd_pipelines_with_amazon_q.py",
+    "python3 -m unittest -v test_supercharging_cicd_pipelines_with_amazon_q"
+  ],
+  "expected_output": "{\n  \"envelope\": {\n    \"pipeline\": \"orders\",\n    \"execution_id\": \"12345678-1234-5678-abcd-12345678abcd\",\n    \"attempt\": 1,\n    \"evidence_codes\": [\n      \"DEPENDENCY_TIMEOUT\",\n      \"TEST_FAILURE\"\n    ],\n    \"permission\": \"ADVISE_ONLY\"\n  },\n  \"result\": {\n    \"diagnosis\": \"Review failed test report\",\n    \"route\": \"HUMAN_REVIEW\",\n    \"deployment_changed\": false\n  }\n}",
+  "limitations": [
+    "The local example never invokes Amazon Q, AWS APIs, network, or any deployment action. It is not an Amazon Q inference API or an actual automatic diagnostic pipeline.",
+    "Authenticate and authorize the event source in EventBridge/IAM, retrieve execution-scoped evidence with least-privilege read-only permissions, classify or sanitize logs before exposure, cap collection time and size, record per-attempt idempotency durably, and adapt the envelope to the approved Amazon Q/Kiro or other supported interface. The allowlist intentionally discards raw text; absence of a code is not evidence of absence. Human approval and existing CI/CD gates remain authoritative."
+  ],
+  "github": [
+    {
+      "title": "Amazon Q Developer CLI source repository",
+      "url": "https://github.com/aws/amazon-q-developer-cli",
+      "why": "Official AWS repository for the terminal agent implementation and project history, not an API for the offline stub."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "enterprise-ai",
+  "title": "Serve tenant-scoped intelligence with outcome and metering contracts",
+  "summary": "Runnable local Python 3.10+ fixture: a tenant-scoped discount capability accepts only authorized evidence, abstains on ambiguity or bad outputs, checks simulated latency, and meters usage against task and tenant limits.",
+  "limitations": [
+    "Synthetic document data, identities, model outputs, prices, token usage and simulated elapsed times; no actual AI provider or real transaction.",
+    "Test session labels are not authentication, and the in-memory ledger is not transactional, durable or concurrency-safe. Production requires authenticated identity, independent resource-level authorization, tenant isolation, entitlement revalidation, transactional usage reservations and authoritative provider billing reconciliation.",
+    "A latency miss is simulated post-response rejection, not actual provider cancellation or a measured service-level objective. Enforce real monotonic deadlines, provider timeouts and cancellation where possible; evaluate actual task outcomes.",
+    "A simple exact lookup normally needs deterministic code, not AI. This fixture illustrates the service boundary for more complex evidence-dependent model capabilities."
+  ],
+  "github": [
+    {
+      "title": "AWS SaaS Factory dynamic policy generation",
+      "url": "https://github.com/aws-samples/aws-saas-factory-dynamic-policy-generation",
+      "why": "Demonstrates deriving scoped temporary credentials from tenant identity and isolating tenant resources; relevant to independent enforcement of the capability’s access boundary."
+    },
+    {
+      "title": "AWS SaaS Factory serverless SaaS reference solution",
+      "url": "https://github.com/aws-samples/aws-saas-factory-ref-solution-serverless-saas",
+      "why": "Reference architecture for identity, tenancy, isolation, multi-tenant observability and deployment, beyond the local fixture."
+    },
+    {
+      "title": "OpenTelemetry GenAI client inference conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md",
+      "why": "Defines evolving client inference duration and input/output token metrics; useful for real service metering instrumentation."
+    },
+    {
+      "title": "FinOps Open Cost and Usage Specification",
+      "url": "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec",
+      "why": "Vendor-neutral billing/usage schema; useful for provider billing reconciliation and tenant-level cost normalization."
+    }
+  ],
+  "commands": [
+    "python3 enterprise_ai.py",
+    "python3 -m unittest -v test_enterprise_ai"
+  ],
+  "expected_output": "Tenant A: ANSWERED 12.50% evidence=contract-tenant-a\nTenant B: ANSWERED 25.00% evidence=contract-tenant-b\nUnknown product: ABSTAIN (no unique authorized current evidence)\nRestricted contract: ABSTAIN (no unique authorized current evidence)\nDenied user: DENIED (capability not permitted)\nBudget refused: BUDGET (inference budget unavailable)\nLatency miss: SLA_MISS (result arrived after deadline)\nMeter tenant-a: cost=9000 micro-USD; tokens=276; answered=1\nMeter tenant-b: cost=4500 micro-USD; tokens=138; answered=1\nHallucinated evidence: ABSTAIN (quality/evidence validation failed)"
+}
